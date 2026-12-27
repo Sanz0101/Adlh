@@ -12,4 +12,4 @@ jobs:
       - run: unzip -o ScarlletCosmetica*.zip -d mod
       - run: gradle -p mod build
       - uses: actions/upload-artifact@v4
-        with: {name: ScarlletCosmetica-jar, path: mod/build/libs/*.jar}
+        with: {name: ScarlletCosmetica-jar, 
