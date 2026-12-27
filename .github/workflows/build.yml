@@ -12,8 +12,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.6'
+      - name: Cari proyek
+        run: |
+          if [ ! -f settings.gradle ]; then
+            z=$(ls -1 *.zip 2>/dev/null | sort -V | tail -1)
+            if [ -n "$z" ]; then unzip -oq "$z" -d proyek; fi
+          fi
+          f=$(find . -name settings.gradle | head -1)
+          if [ -z "$f" ]; then echo "::error::settings.gradle tidak ada, upload zip proyeknya"; exit 1; fi
+          echo "DIR=$(dirname "$f")" >> "$GITHUB_ENV"
       - shell: bash
-        run: gradle build --no-daemon 2>&1 | tee build.log
+        run: gradle -p "$DIR" build --no-daemon 2>&1 | tee build.log
       - if: failure()
         run: |
           msg=$({ grep -A3 "error:" build.log; grep -A12 "What went wrong" build.log; } | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
@@ -21,4 +30,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ScarlletCosmetica-jar
-          path: build/libs/*.jar
+          path: ${{ env.DIR }}/build/libs/*.jar
