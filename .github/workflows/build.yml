@@ -12,7 +12,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.6'
-      - run: gradle build --no-daemon
+      - shell: bash
+        run: gradle build --no-daemon 2>&1 | tee build.log
+      - if: failure()
+        run: |
+          msg=$({ grep -A3 "error:" build.log; grep -A12 "What went wrong" build.log; } | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+          echo "::error title=Penyebab gagal::$msg"
       - uses: actions/upload-artifact@v4
         with:
           name: ScarlletCosmetica-jar
