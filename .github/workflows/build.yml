@@ -12,9 +12,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: "8.6"
-      - run: unzip -o ScarlletCosmetica-1.20.3.zip -d mod
-      - run: gradle -p mod build
+      - run: |
+          Z=$(ls -t *.zip 2>/dev/null | head -1)
+          if [ -n "$Z" ]; then unzip -o "$Z" -d mod
+          elif [ -f build.gradle ]; then mkdir mod && cp -r src *.gradle mod
+          else echo "::error::ZIP BELUM DIUPLOAD"; exit 1
+          fi
+          gradle -p mod build
       - uses: actions/upload-artifact@v4
         with:
           name: ScarlletCosmetica-jar
-          path: mod/build/libs/*.jaro
+          path: mod/build/libs/*.jar
