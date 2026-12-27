@@ -1,4 +1,4 @@
-name: build
+name: Build Mod
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -9,17 +9,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.6"
-      - run: |
-          Z=$(ls -t *.zip 2>/dev/null | head -1)
-          if [ -n "$Z" ]; then unzip -o "$Z" -d mod
-          elif [ -f build.gradle ]; then mkdir mod && cp -r src *.gradle mod
-          else echo "::error::ZIP BELUM DIUPLOAD"; exit 1
-          fi
-          gradle -p mod build
+          gradle-version: '8.6'
+      - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ScarlletCosmetica-jar
-          path: mod/build/libs/*.jar
+          path: build/libs/*.jar
