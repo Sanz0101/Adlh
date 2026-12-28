@@ -5,6 +5,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Siapkan project
+        run: |
+          if ls ScarlletStore*.zip >/dev/null 2>&1; then
+            unzip -o "$(ls ScarlletStore*.zip | head -1)" -d project
+          fi
+          F=$(find . -path './project/*' -name build.gradle | head -1)
+          [ -z "$F" ] && F=$(find . -name build.gradle | head -1)
+          if [ -z "$F" ]; then echo "build.gradle tidak ditemukan"; ls -R; exit 1; fi
+          echo "DIR=$(dirname "$F")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -12,8 +21,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.6'
-      - run: gradle build --no-daemon --stacktrace
+      - run: gradle -p "$DIR" build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: ScarlletStore
-          path: build/libs/*.jar
+          path: ${{ env.DIR }}/build/libs/*.jar
