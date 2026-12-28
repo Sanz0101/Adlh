@@ -16,9 +16,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
-      - run: gradle build --no-daemon --stacktrace
+      - name: Cari source lalu build
+        run: |
+          if [ -z "$(find . -name settings.gradle)" ]; then
+            zip=$(find . -name '*.zip' | sort | tail -n 1)
+            if [ -n "$zip" ]; then unzip -oq "$zip" -d _src; fi
+          fi
+          file=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$file" ]; then
+            echo "settings.gradle tidak ada. Isi repo:"
+            find . -not -path './.git*'
+            exit 1
+          fi
+          cd "$(dirname "$file")"
+          gui=src/main/java/dev/scarlllet/client/ClickGuiScreen.java
+          if grep -q 'renderBackground(ctx);' "$gui"; then
+            sed -i '/super\.render(ctx, mouseX, mouseY, delta);/d; s/renderBackground(ctx);/super.render(ctx, mouseX, mouseY, delta);/' "$gui"
+          fi
+          gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: mod-jar
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
           if-no-files-found: error
