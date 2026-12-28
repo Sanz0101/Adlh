@@ -3,10 +3,13 @@ name: Build ScarlletNigga67
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main, master ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -24,12 +27,16 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
 
       - name: Build Fabric Mod
-        run: gradle build --no-daemon
+        run: gradle build --no-daemon --stacktrace
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
+        if: success()
         with:
-          name: ScarlletNigga67-1.20.3
+          name: ScarlletNigga67-Fabric-1.20.3
           path: build/libs/*.jar
+          if-no-files-found: error
